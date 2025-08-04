@@ -1,6 +1,7 @@
 package com.example.dynamicapi.service;
 
 import com.example.dynamicapi.entity.ApiConfig;
+import com.example.dynamicapi.entity.ApiModifyConfig;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -29,28 +30,28 @@ public class DynamicSqlBuilder {
         return sql.toString();
     }
 
-//    public String buildModify(ApiModifyConfig config, Map<String, Object> body) {
-//        Map<String, String> fields = parse(config.getFieldMapping());
-//        if (config.getKeyField() == null) {
-//            // insert
-//            StringJoiner cols = new StringJoiner(", ");
-//            StringJoiner vals = new StringJoiner(", ");
-//            fields.forEach((k, v) -> {
-//                cols.add(v);
-//                vals.add(":" + k);
-//            });
-//            return "INSERT INTO " + config.getTableName() + "(" + cols + ") VALUES(" + vals + ")";
-//        } else {
-//            // update
-//            StringJoiner sets = new StringJoiner(", ");
-//            fields.forEach((k, v) -> {
-//                if (!v.equals(config.getKeyField()))
-//                    sets.add(v + " = :" + k);
-//            });
-//            return "UPDATE " + config.getTableName() + " SET " + sets +
-//                    " WHERE " + config.getKeyField() + " = :" + config.getKeyField();
-//        }
-//    }
+    public String buildModify(ApiModifyConfig config, Map<String, Object> body) {
+        Map<String, String> fields = parse(config.getFieldMapping());
+        if (config.getKeyField() == null) {
+            // insert
+            StringJoiner cols = new StringJoiner(", ");
+            StringJoiner vals = new StringJoiner(", ");
+            fields.forEach((k, v) -> {
+                cols.add(v);
+                vals.add(":" + k);
+            });
+            return "INSERT INTO " + config.getTableName() + "(" + cols + ") VALUES(" + vals + ")";
+        } else {
+            // update
+            StringJoiner sets = new StringJoiner(", ");
+            fields.forEach((k, v) -> {
+                if (!k.equals(config.getKeyField()))
+                    sets.add(k + " = :" + v);
+            });
+            return "UPDATE " + config.getTableName() + " SET " + sets +
+                    " WHERE " + config.getKeyField() + " = :" + config.getKeyField();
+        }
+    }
 
     private Map<String, String> parse(String json) {
         try {
